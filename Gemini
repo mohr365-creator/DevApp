@@ -26,7 +26,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 
-// --- Components ---
+// --- Helper Components (Defined at Top to Prevent ReferenceErrors) ---
 
 const Card = ({ children, className = '' }) => (
   <div className={`bg-white rounded-xl shadow-sm border border-slate-200 ${className}`}>
@@ -53,6 +53,47 @@ const Badge = ({ children, color = 'blue', className = '' }) => {
   );
 };
 
+const NavButton = ({ active, onClick, icon, label }) => (
+  <button
+    onClick={onClick}
+    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+      active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+    }`}
+  >
+    {icon}
+    <span>{label}</span>
+  </button>
+);
+
+const StatCard = ({ title, value, subtitle, icon, color }) => {
+    const bgColors = {
+      blue: 'bg-blue-50',
+      green: 'bg-green-50',
+      indigo: 'bg-indigo-50',
+      amber: 'bg-amber-50',
+    };
+    
+    return (
+      <Card className="p-5 flex items-start justify-between">
+        <div>
+          <p className="text-sm font-medium text-slate-500">{title}</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
+          {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
+        </div>
+        <div className={`p-3 rounded-lg ${bgColors[color] || 'bg-slate-50'}`}>
+          {icon}
+        </div>
+      </Card>
+    );
+};
+
+const StatusIndicator = ({ status }) => {
+  const color = status === 'Validated' || status === 'Verified' ? 'blue' : 
+                status === 'Failed' ? 'red' : 
+                status.includes('Review') || status.includes('Progress') ? 'green' : 'gray';
+  return <Badge color={color}>{status}</Badge>;
+};
+
 // --- Utilities ---
 
 const getNextId = (items, prefix) => {
@@ -70,7 +111,8 @@ const getNextId = (items, prefix) => {
   return `${prefix}${String(max + 1).padStart(3, '0')}`;
 };
 
-// --- Static Regulatory Library (Part 25 + ACs) ---
+// --- Constants & Data ---
+
 const REGULATORY_LIBRARY = [
   // STANDARD (FARs/CS)
   {
@@ -152,8 +194,6 @@ const REGULATORY_LIBRARY = [
     text: 'Guidance for certification of electrical wiring interconnection systems (EWIS) on transport category airplanes.'
   }
 ];
-
-// --- Initial Mock Data ---
 
 const INITIAL_GOALS = [
   { id: 'GOAL-01', title: 'Safe', description: 'Ensure the highest level of safety for passengers and crew.' },
@@ -285,8 +325,6 @@ export default function App() {
   };
 
   const handleLinkArtifact = (id, type) => {
-    // In a real app, this would open a file picker or URL input
-    // For prototype, we'll just simulate adding a link
     const artifactName = window.prompt(`Enter URL or ID for ${type} artifact:`);
     if (artifactName) {
       setRequirements(requirements.map(r => 
@@ -381,7 +419,7 @@ export default function App() {
   );
 }
 
-// --- View Components ---
+// --- Sub-Views (Defined after App) ---
 
 const DashboardView = ({ stats, requirements, needs, conops, goals }) => {
   return (
@@ -1234,46 +1272,5 @@ const RequirementModal = ({ isOpen, onClose, onSave, initialData, existingRequir
     </div>
   );
 };
-
-const StatCard = ({ title, value, subtitle, icon, color }) => {
-    const bgColors = {
-      blue: 'bg-blue-50',
-      green: 'bg-green-50',
-      indigo: 'bg-indigo-50',
-      amber: 'bg-amber-50',
-    };
-    
-    return (
-      <Card className="p-5 flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{title}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-          {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
-        </div>
-        <div className={`p-3 rounded-lg ${bgColors[color] || 'bg-slate-50'}`}>
-          {icon}
-        </div>
-      </Card>
-    );
-};
-
-const StatusIndicator = ({ status }) => {
-  const color = status === 'Validated' || status === 'Verified' ? 'blue' : 
-                status === 'Failed' ? 'red' : 
-                status.includes('Review') || status.includes('Progress') ? 'green' : 'gray';
-  return <Badge color={color}>{status}</Badge>;
-};
-
-const NavButton = ({ active, onClick, icon, label }) => (
-  <button
-    onClick={onClick}
-    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-      active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-    }`}
-  >
-    {icon}
-    <span>{label}</span>
-  </button>
-);
 
 
