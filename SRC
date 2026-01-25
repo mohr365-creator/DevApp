@@ -1,12 +1,3 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Rocket, 
@@ -502,8 +493,9 @@ const ComplianceView = ({ library, needs, onAddNeed }) => {
   );
 };
 
-const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
+const NeedsView = ({ needs, goals, onAdd, onDelete, onEdit }) => {
   const [isAdding, setIsAdding] = useState(false);
+  const [editingNeed, setEditingNeed] = useState(null);
   const [showRegModal, setShowRegModal] = useState(false);
   const [source, setSource] = useState('Customer');
   const [title, setTitle] = useState('');
@@ -515,9 +507,23 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
     return getNextId(needs, prefix);
   }, [needs, source]);
 
+  const handleEdit = (need) => {
+    setEditingNeed(need);
+    setTitle(need.title);
+    setSource(need.source);
+    setText(need.text);
+    setLinkedGoalId(need.linkedGoalId || '');
+    setIsAdding(true);
+  };
+
   const handleSave = (e) => {
     e.preventDefault();
-    onAdd({ id: generatedId, title, source, text, linkedGoalId });
+    if (editingNeed) {
+      onEdit({ ...editingNeed, title, source, text, linkedGoalId });
+      setEditingNeed(null);
+    } else {
+      onAdd({ id: generatedId, title, source, text, linkedGoalId });
+    }
     setIsAdding(false);
     resetForm();
   };
@@ -527,6 +533,7 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
     setText('');
     setSource('Customer');
     setLinkedGoalId('');
+    setEditingNeed(null);
   };
 
   const importRegulation = (reg) => {
@@ -560,7 +567,7 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
 
       {isAdding && (
         <Card className="p-6 border-purple-200 ring-2 ring-purple-50">
-          <h3 className="text-md font-bold text-slate-800 mb-4">Define New Product Need</h3>
+          <h3 className="text-md font-bold text-slate-800 mb-4">{editingNeed ? 'Edit Product Need' : 'Define New Product Need'}</h3>
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Source</label>
@@ -572,8 +579,8 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">ID (Auto-Generated)</label>
-              <input value={generatedId} readOnly className="w-full p-2 border border-slate-200 bg-slate-50 text-slate-500 rounded-lg font-mono" />
+              <label className="block text-sm font-medium text-slate-700 mb-1">ID {editingNeed ? '' : '(Auto-Generated)'}</label>
+              <input value={editingNeed ? editingNeed.id : generatedId} readOnly className="w-full p-2 border border-slate-200 bg-slate-50 text-slate-500 rounded-lg font-mono" />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">Align with Top Goal</label>
@@ -592,7 +599,7 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
             </div>
             <div className="md:col-span-2 flex justify-end gap-2">
               <button type="button" onClick={() => { setIsAdding(false); resetForm(); }} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">Save Need</button>
+              <button type="submit" className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">{editingNeed ? 'Update Need' : 'Save Need'}</button>
             </div>
           </form>
         </Card>
@@ -640,7 +647,10 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
                  <p className="text-slate-700 mb-3">{need.text}</p>
                  {linkedGoal && <div className="inline-flex items-center gap-2 px-2 py-1 bg-orange-50 border border-orange-100 rounded text-xs text-orange-800"><Flag size={12} /><span>Supports Goal: <strong>{linkedGoal.title}</strong></span></div>}
               </div>
-              <button onClick={() => onDelete(need.id)} className="text-slate-400 hover:text-red-500 p-2"><Trash2 size={18} /></button>
+              <div className="flex gap-2">
+                <button onClick={() => handleEdit(need)} className="text-slate-400 hover:text-blue-600 p-2"><Edit size={18} /></button>
+                <button onClick={() => onDelete(need.id)} className="text-slate-400 hover:text-red-500 p-2"><Trash2 size={18} /></button>
+              </div>
             </Card>
           );
         })}
@@ -649,15 +659,38 @@ const NeedsView = ({ needs, goals, onAdd, onDelete }) => {
   );
 };
 
-const ConOpsView = ({ conops, needs, onAdd, onDelete }) => {
+const ConOpsView = ({ conops, needs, onAdd, onDelete, onEdit }) => {
   const [isAdding, setIsAdding] = useState(false);
+  const [editingConOps, setEditingConOps] = useState(null);
   const [newItem, setNewItem] = useState({ title: '', phase: 'Cruise', text: '', linkedNeedId: '' });
   const generatedId = useMemo(() => getNextId(conops, 'OPS-'), [conops]);
 
+  const handleEdit = (conop) => {
+    setEditingConOps(conop);
+    setNewItem({
+      title: conop.title,
+      phase: conop.phase,
+      text: conop.text,
+      linkedNeedId: conop.linkedNeedId || ''
+    });
+    setIsAdding(true);
+  };
+
   const handleSave = (e) => {
     e.preventDefault();
-    onAdd({ ...newItem, id: generatedId });
+    if (editingConOps) {
+      onEdit({ ...editingConOps, ...newItem });
+      setEditingConOps(null);
+    } else {
+      onAdd({ ...newItem, id: generatedId });
+    }
     setIsAdding(false);
+    setNewItem({ title: '', phase: 'Cruise', text: '', linkedNeedId: '' });
+  };
+
+  const handleCancel = () => {
+    setIsAdding(false);
+    setEditingConOps(null);
     setNewItem({ title: '', phase: 'Cruise', text: '', linkedNeedId: '' });
   };
 
@@ -675,16 +708,26 @@ const ConOpsView = ({ conops, needs, onAdd, onDelete }) => {
 
       {isAdding && (
         <Card className="p-6 border-teal-200 ring-2 ring-teal-50">
-          <h3 className="text-md font-bold text-slate-800 mb-4">Define Operational Scenario</h3>
+          <h3 className="text-md font-bold text-slate-800 mb-4">{editingConOps ? 'Edit Operational Scenario' : 'Define Operational Scenario'}</h3>
           <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">ID (Auto)</label>
-              <input value={generatedId} readOnly className="w-full p-2 border border-slate-200 bg-slate-50 text-slate-500 font-mono rounded-lg" />
+              <label className="block text-sm font-medium text-slate-700 mb-1">ID {editingConOps ? '' : '(Auto)'}</label>
+              <input value={editingConOps ? editingConOps.id : generatedId} readOnly className="w-full p-2 border border-slate-200 bg-slate-50 text-slate-500 font-mono rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Flight Phase</label>
               <select value={newItem.phase} onChange={e => setNewItem({...newItem, phase: e.target.value})} className="w-full p-2 border border-slate-300 rounded-lg">
-                <option>Taxi</option><option>Takeoff</option><option>Climb</option><option>Cruise</option><option>Descent</option><option>Landing</option><option>Maintenance</option>
+                <option>Standing</option>
+                <option>Engine Start</option>
+                <option>Taxi</option>
+                <option>Takeoff</option>
+                <option>Climb</option>
+                <option>Cruise</option>
+                <option>Descent</option>
+                <option>Arrival</option>
+                <option>Landing</option>
+                <option>Engine Shutdown</option>
+                <option>Maintenance</option>
               </select>
             </div>
             <div>
@@ -703,8 +746,8 @@ const ConOpsView = ({ conops, needs, onAdd, onDelete }) => {
               <textarea required value={newItem.text} onChange={e => setNewItem({...newItem, text: e.target.value})} rows={2} className="w-full p-2 border border-slate-300 rounded-lg" />
             </div>
             <div className="md:col-span-2 flex justify-end gap-2">
-              <button type="button" onClick={() => setIsAdding(false)} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">Save Scenario</button>
+              <button type="button" onClick={handleCancel} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+              <button type="submit" className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">{editingConOps ? 'Update Scenario' : 'Save Scenario'}</button>
             </div>
           </form>
         </Card>
@@ -724,7 +767,10 @@ const ConOpsView = ({ conops, needs, onAdd, onDelete }) => {
                  <p className="text-slate-700 mb-2">{item.text}</p>
                  {linkedNeed && <div className="flex items-center gap-2 text-sm text-slate-500 mt-3 pt-3 border-t border-slate-100"><ArrowRight size={14} /><span>Satisfies:</span><span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-mono text-xs">{linkedNeed.id}</span></div>}
               </div>
-              <button onClick={() => onDelete(item.id)} className="text-slate-400 hover:text-red-500 p-2"><Trash2 size={18} /></button>
+              <div className="flex gap-2">
+                <button onClick={() => handleEdit(item)} className="text-slate-400 hover:text-blue-600 p-2"><Edit size={18} /></button>
+                <button onClick={() => onDelete(item.id)} className="text-slate-400 hover:text-red-500 p-2"><Trash2 size={18} /></button>
+              </div>
             </Card>
           );
         })}
@@ -888,6 +934,207 @@ const TraceabilityView = ({ requirements, needs, conops, goals }) => {
           </table>
         </div>
       </Card>
+    </div>
+  );
+};
+
+const ValidationView = ({ requirements, onStatusChange, onLinkArtifact }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const filteredReqs = requirements.filter(req => 
+    req.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    req.text.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    req.id.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div className="flex items-center gap-3 mb-2">
+          <ShieldCheck className="text-green-600" size={28} />
+          <h2 className="text-2xl font-bold text-slate-900">5. Validation</h2>
+        </div>
+        <p className="text-slate-600 italic">"Are we building the right thing?"</p>
+        <p className="text-sm text-slate-500 mt-2">
+          Validate that requirements correctly address stakeholder needs and intended use.
+        </p>
+      </div>
+
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div>
+          <h3 className="text-md font-semibold text-slate-900">Validation Activities</h3>
+          <p className="text-xs text-slate-500">Provide objective evidence that requirements are correct</p>
+        </div>
+        <input 
+          type="text" 
+          className="pl-3 pr-3 py-2 border border-slate-300 rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-1 focus:ring-green-500" 
+          placeholder="Search requirements..." 
+          value={searchTerm} 
+          onChange={(e) => setSearchTerm(e.target.value)} 
+        />
+      </div>
+
+      <div className="space-y-4">
+        {filteredReqs.map(req => (
+          <Card key={req.id} className="p-0 overflow-hidden hover:shadow-md transition-shadow border-l-4 border-l-green-500">
+            <div className="p-5">
+              <div className="flex justify-between items-start mb-3">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-sm font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded">{req.id}</span>
+                  <h4 className="text-lg font-semibold text-slate-900">{req.title}</h4>
+                  <Badge color={req.type === 'Safety' ? 'red' : 'blue'}>{req.type}</Badge>
+                </div>
+                <div className="relative">
+                  <select
+                    value={req.validationStatus}
+                    onChange={(e) => onStatusChange(req.id, 'validationStatus', e.target.value)}
+                    className={`appearance-none pl-3 pr-8 py-1.5 rounded-lg text-sm font-medium border cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                      req.validationStatus === 'Validated' ? 'bg-green-100 text-green-800 border-green-200' :
+                      req.validationStatus === 'In Review' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' :
+                      'bg-slate-100 text-slate-800 border-slate-200'
+                    }`}
+                  >
+                    <option value="Draft">Draft</option>
+                    <option value="In Review">In Review</option>
+                    <option value="Validated">Validated</option>
+                  </select>
+                  <ChevronDown size={14} className="absolute right-2 top-2 pointer-events-none text-current opacity-70" />
+                </div>
+              </div>
+              
+              <p className="text-slate-700 leading-relaxed mb-4">{req.text}</p>
+              
+              <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-slate-700">Validation Evidence</span>
+                  <button 
+                    onClick={() => onLinkArtifact(req.id, 'validation')} 
+                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors"
+                  >
+                    <Paperclip size={14} />
+                    {req.validationArtifact ? 'Update Evidence' : 'Link Evidence'}
+                  </button>
+                </div>
+                {req.validationArtifact ? (
+                  <div className="flex items-center gap-2 text-sm text-slate-600 bg-white p-2 rounded border border-slate-200">
+                    <CheckCircle size={16} className="text-green-600" />
+                    <span className="font-mono text-xs">{req.validationArtifact}</span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400 italic">No validation evidence linked</p>
+                )}
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const VerificationView = ({ requirements, onStatusChange, onLinkArtifact }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const filteredReqs = requirements.filter(req => 
+    req.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    req.text.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    req.id.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div className="flex items-center gap-3 mb-2">
+          <CheckCircle className="text-indigo-600" size={28} />
+          <h2 className="text-2xl font-bold text-slate-900">6. Verification</h2>
+        </div>
+        <p className="text-slate-600 italic">"Did we build the thing right?"</p>
+        <p className="text-sm text-slate-500 mt-2">
+          Verify that the implementation meets requirements through test, analysis, inspection, or demonstration.
+        </p>
+      </div>
+
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div>
+          <h3 className="text-md font-semibold text-slate-900">Verification Activities</h3>
+          <p className="text-xs text-slate-500">Provide objective evidence that requirements are implemented correctly</p>
+        </div>
+        <input 
+          type="text" 
+          className="pl-3 pr-3 py-2 border border-slate-300 rounded-lg bg-slate-50 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500" 
+          placeholder="Search requirements..." 
+          value={searchTerm} 
+          onChange={(e) => setSearchTerm(e.target.value)} 
+        />
+      </div>
+
+      <div className="space-y-4">
+        {filteredReqs.map(req => (
+          <Card key={req.id} className="p-0 overflow-hidden hover:shadow-md transition-shadow border-l-4 border-l-indigo-500">
+            <div className="p-5">
+              <div className="flex justify-between items-start mb-3">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-sm font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded">{req.id}</span>
+                  <h4 className="text-lg font-semibold text-slate-900">{req.title}</h4>
+                  <Badge color={req.type === 'Safety' ? 'red' : 'blue'}>{req.type}</Badge>
+                </div>
+                <div className="relative">
+                  <select
+                    value={req.verificationStatus}
+                    onChange={(e) => onStatusChange(req.id, 'verificationStatus', e.target.value)}
+                    className={`appearance-none pl-3 pr-8 py-1.5 rounded-lg text-sm font-medium border cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                      req.verificationStatus === 'Verified' ? 'bg-indigo-100 text-indigo-800 border-indigo-200' :
+                      req.verificationStatus === 'In Progress' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' :
+                      req.verificationStatus === 'Failed' ? 'bg-red-100 text-red-800 border-red-200' :
+                      'bg-slate-100 text-slate-800 border-slate-200'
+                    }`}
+                  >
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Failed">Failed</option>
+                  </select>
+                  <ChevronDown size={14} className="absolute right-2 top-2 pointer-events-none text-current opacity-70" />
+                </div>
+              </div>
+              
+              <p className="text-slate-700 leading-relaxed mb-3">{req.text}</p>
+              
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                  <span className="text-xs font-semibold text-slate-500">Method</span>
+                  <p className="text-sm text-slate-900 font-medium mt-1">{req.verificationMethod || 'Not specified'}</p>
+                </div>
+                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                  <span className="text-xs font-semibold text-slate-500">Criticality</span>
+                  <p className="text-sm text-slate-900 font-medium mt-1">{req.criticality || 'Not specified'}</p>
+                </div>
+              </div>
+              
+              <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-slate-700">Verification Evidence</span>
+                  <button 
+                    onClick={() => onLinkArtifact(req.id, 'verification')} 
+                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg transition-colors"
+                  >
+                    <Paperclip size={14} />
+                    {req.verificationArtifact ? 'Update Evidence' : 'Link Evidence'}
+                  </button>
+                </div>
+                {req.verificationArtifact ? (
+                  <div className="flex items-center gap-2 text-sm text-slate-600 bg-white p-2 rounded border border-slate-200">
+                    <CheckCircle size={16} className="text-indigo-600" />
+                    <span className="font-mono text-xs">{req.verificationArtifact}</span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400 italic">No verification evidence linked</p>
+                )}
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 };
@@ -1071,6 +1318,8 @@ function App() {
               <NavButton active={activeView === 'conops'} onClick={() => setActiveView('conops')} icon={<Compass size={18} />} label="ConOps" />
               <NavButton active={activeView === 'requirements'} onClick={() => setActiveView('requirements')} icon={<FileText size={18} />} label="Requirements" />
               <NavButton active={activeView === 'traceability'} onClick={() => setActiveView('traceability')} icon={<LinkIcon size={18} />} label="Traceability" />
+              <NavButton active={activeView === 'validation'} onClick={() => setActiveView('validation')} icon={<ShieldCheck size={18} />} label="Validation" />
+              <NavButton active={activeView === 'verification'} onClick={() => setActiveView('verification')} icon={<CheckCircle size={18} />} label="Verification" />
             </div>
           </div>
         </div>
@@ -1079,10 +1328,12 @@ function App() {
       <main className="max-w-7xl mx-auto px-4 py-8">
         {activeView === 'dashboard' && <DashboardView stats={stats} requirements={requirements} needs={needs} conops={conops} goals={goals} />}
         {activeView === 'compliance' && <ComplianceView library={REGULATORY_LIBRARY} needs={needs} onAddNeed={(n) => setNeeds(prev => [...prev, n])} />}
-        {activeView === 'needs' && <NeedsView needs={needs} goals={goals} onAdd={(n) => setNeeds(prev => [...prev, n])} onDelete={(id) => setNeeds(prev => prev.filter(n => n.id !== id))} />}
-        {activeView === 'conops' && <ConOpsView conops={conops} needs={needs} onAdd={(c) => setConops(prev => [...prev, c])} onDelete={(id) => setConops(prev => prev.filter(c => c.id !== id))} />}
+        {activeView === 'needs' && <NeedsView needs={needs} goals={goals} onAdd={(n) => setNeeds(prev => [...prev, n])} onEdit={(n) => setNeeds(prev => prev.map(item => item.id === n.id ? n : item))} onDelete={(id) => setNeeds(prev => prev.filter(n => n.id !== id))} />}
+        {activeView === 'conops' && <ConOpsView conops={conops} needs={needs} onAdd={(c) => setConops(prev => [...prev, c])} onEdit={(c) => setConops(prev => prev.map(item => item.id === c.id ? c : item))} onDelete={(id) => setConops(prev => prev.filter(c => c.id !== id))} />}
         {activeView === 'requirements' && <RequirementsView requirements={requirements} needs={needs} conops={conops} onEdit={handleEditRequirement} onDelete={handleDeleteRequirement} onAdd={handleAddRequirement} onStatusChange={handleStatusChange} onLinkArtifact={handleLinkArtifact} />}
         {activeView === 'traceability' && <TraceabilityView requirements={requirements} needs={needs} conops={conops} goals={goals} />}
+        {activeView === 'validation' && <ValidationView requirements={requirements} onStatusChange={handleStatusChange} onLinkArtifact={handleLinkArtifact} />}
+        {activeView === 'verification' && <VerificationView requirements={requirements} onStatusChange={handleStatusChange} onLinkArtifact={handleLinkArtifact} />}
       </main>
 
       <RequirementModal 
