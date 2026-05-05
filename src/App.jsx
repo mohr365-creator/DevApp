@@ -24,7 +24,22 @@ import {
   Filter,
   Paperclip,
   ChevronDown,
-  Menu
+  Menu,
+  Layers,
+  GitBranch,
+  Zap,
+  Users,
+  Wrench,
+  Building2,
+  Cog,
+  Bug,
+  Network,
+  TestTube2,
+  ClipboardCheck,
+  FileCheck2,
+  AlertCircle,
+  ChevronRight,
+  Award
 } from 'lucide-react';
 
 // ==========================================
@@ -1243,6 +1258,562 @@ const RequirementModal = ({ isOpen, onClose, onSave, initialData, existingRequir
 };
 
 // ==========================================
+// 4b. OVERVIEW VIEW
+// ==========================================
+
+function OverviewView() {
+  const [activeTab, setActiveTab] = useState('conops');
+
+  const tabs = [
+    { id: 'conops', label: 'Concept of Operations', icon: Compass },
+    { id: 'architecture', label: 'Architecture & Data', icon: Layers },
+    { id: 'lifecycle', label: 'Lifecycle & Baselines', icon: GitBranch },
+    { id: 'scenario', label: 'End-to-End Scenario', icon: Zap },
+  ];
+
+  return (
+    <div>
+      {/* Header — matches the pattern of your other views */}
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-2">
+          <Compass className="text-blue-600" size={28} />
+          <h2 className="text-2xl font-bold text-slate-900">Application Overview</h2>
+        </div>
+        <p className="text-slate-600">
+          A development assurance system of record for civil aviation — anchored to ARP4754A, DO-178C, and DO-254.
+        </p>
+      </div>
+
+      {/* Stat strip */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <StatTile label="Lifecycle Modules" value="10" tone="blue" />
+        <StatTile label="Standards Anchored" value="9+" tone="green" />
+        <StatTile label="Functional Groups" value="7" tone="amber" />
+        <StatTile label="Audit Trails" value="By design" tone="indigo" />
+      </div>
+
+      {/* Sub-tab nav */}
+      <div className="bg-white border border-slate-200 rounded-lg mb-6 overflow-hidden">
+        <div className="flex border-b border-slate-200 overflow-x-auto">
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const isActive = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'border-blue-600 text-blue-700 bg-blue-50'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                }`}
+              >
+                <Icon size={16} />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="p-6">
+          {activeTab === 'conops' && <OverviewConOps />}
+          {activeTab === 'architecture' && <OverviewArchitecture />}
+          {activeTab === 'lifecycle' && <OverviewLifecycle />}
+          {activeTab === 'scenario' && <OverviewScenario />}
+        </div>
+      </div>
+
+      {/* Standards footer */}
+      <div className="bg-slate-900 text-white rounded-lg p-5">
+        <div className="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-3">
+          Standards Anchor
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {['ARP4754A', 'DO-178C', 'DO-254', 'DO-160', 'DO-330',
+            '14 CFR Part 25', '14 CFR Part 23', 'EASA CS-25', 'EASA CS-23',
+            'AC 20-174', 'MoC 1–8'].map((s) => (
+            <span key={s} className="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-xs font-medium text-slate-200">
+              {s}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatTile({ label, value, tone }) {
+  const tones = {
+    blue: 'bg-blue-50 border-blue-200 text-blue-700',
+    green: 'bg-green-50 border-green-200 text-green-700',
+    amber: 'bg-amber-50 border-amber-200 text-amber-700',
+    indigo: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+  };
+  return (
+    <div className={`border rounded-lg p-4 ${tones[tone]}`}>
+      <div className="text-xs uppercase tracking-wider opacity-70 font-semibold mb-1">{label}</div>
+      <div className="text-2xl font-bold text-slate-900">{value}</div>
+    </div>
+  );
+}
+
+/* ----------- ConOps tab ----------- */
+function OverviewConOps() {
+  const engineering = [
+    { n: 1, title: 'Stakeholder Needs', body: 'Capture intent and operational drivers' },
+    { n: 2, title: 'ConOps', body: 'Use cases, environment, ICDs' },
+    { n: 3, title: 'Requirements', body: 'SH · Sys · Item with DAL/FDAL/IDAL' },
+    { n: 4, title: 'Traceability', body: 'Bi-directional matrix and coverage' },
+    { n: 5, title: 'Validation', body: 'FHA, scenarios, stakeholder review', tone: 'green' },
+    { n: 6, title: 'Verification', body: 'PSSA, SSA, MoC mapping, test artifacts', tone: 'indigo' },
+    { n: 7, title: 'Certification', body: 'PHAC, PSAC, SDP, findings, MoC 1–8', tone: 'amber' },
+  ];
+  const control = [
+    { n: 8, title: 'Configuration Management', icon: Cog, body: 'CIs, baselines, change requests, status accounting', detail: 'The spine. CC1/CC2 classification, immutable baselines tied to PDR/CDR/TRR/SOI, CCB-driven change control.', tone: 'red' },
+    { n: 9, title: 'Problem Reports', icon: Bug, body: 'Defect lifecycle from open through closure', detail: 'Severity & DAL impact tagged, linked to CI versions and baselines, auto-drafted from failed verification.', tone: 'orange' },
+    { n: 10, title: 'Supplier Integration', icon: Building2, body: 'Flow-down, ICDs, deliverables, SOI tracking', detail: 'Scoped supplier views, bilateral ICD CRs, structured evidence intake (HAS/SAS/SCI), SOI #1–4 reviews.', tone: 'violet' },
+  ];
+  const actors = [
+    { title: 'Engineers / Program', body: 'Author requirements, run V&V, manage CCB', icon: Users },
+    { title: 'HW & SW Suppliers', body: 'Scoped views, deliverables, PR feed', icon: Wrench },
+    { title: 'Quality / PA', body: 'Audits, review records, objective evidence', icon: ShieldCheck },
+    { title: 'Cert Authorities', body: 'FAA / EASA — PHAC, PSAC, MoC, SOI', icon: FileCheck2 },
+  ];
+  const envs = [
+    { title: 'SW Verification — DO-178C', tone: 'green', items: [
+      ['Model-in-the-Loop (MIL)', 'Algorithm verification — Simulink / MATLAB'],
+      ['Software-in-the-Loop (SIL)', 'Compiled code on host with simulated I/O'],
+      ['Processor-in-the-Loop (PIL)', 'Target processor with real timing'],
+      ['HW/SW Integration on target', 'Final binary on flight hardware'],
+    ], foot: 'Coverage: statement · decision · MC/DC (Level A)' },
+    { title: 'HW Verification — DO-254', tone: 'orange', items: [
+      ['HDL Simulation', 'VHDL / Verilog testbench, code coverage'],
+      ['FPGA / ASIC Bench Test', 'Programmed device on dev board'],
+      ['Component & Environmental', 'DO-160 — temperature, vibration, EMI / HIRF'],
+      ['PCBA / LRU Verification', 'Integrated board and box-level test'],
+    ], foot: 'Elemental analysis · advanced V&V (DAL A/B)' },
+    { title: 'System Integration & Aircraft', tone: 'violet', items: [
+      ['Hardware-in-the-Loop (HIL)', 'Real LRU + simulated environment'],
+      ['Systems Integration Lab', 'Multiple LRUs, real harness, stimulators'],
+      ['Ground Test on Aircraft', 'Installed system, end-to-end'],
+      ['Flight Test', 'Operational scenarios, envelope expansion'],
+    ], foot: 'System-level intended function evidence' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-slate-600 leading-relaxed">
+        Engineers, suppliers, quality, and certification authorities all interact through one tool. The tool drives generation
+        of verification artifacts, which are exercised across three parallel test environments. Evidence flows back into traceability,
+        configuration, and the certification dossier — closing the loop.
+      </p>
+
+      <SubBlock title="Actors">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {actors.map((a) => {
+            const I = a.icon;
+            return (
+              <div key={a.title} className="bg-slate-900 text-white rounded-lg p-4">
+                <I size={16} className="text-blue-300 mb-2" />
+                <div className="text-sm font-semibold mb-1">{a.title}</div>
+                <div className="text-xs text-slate-300">{a.body}</div>
+              </div>
+            );
+          })}
+        </div>
+      </SubBlock>
+
+      <SubBlock title="Engineering Lifecycle (Steps 1–7)">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+          {engineering.map((m) => <ModuleTile key={m.n} m={m} />)}
+        </div>
+      </SubBlock>
+
+      <SubBlock title="Control & Integration Layer (closes ARP4754A gaps)">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {control.map((m) => <ControlTile key={m.n} m={m} />)}
+        </div>
+      </SubBlock>
+
+      <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 text-center">
+        <div className="text-sm font-semibold text-amber-900 mb-1">Generated Verification Artifacts</div>
+        <div className="text-xs text-amber-900/80">
+          Test cases · procedures · pass/fail criteria · coverage targets · compliance matrix · CSA reports · open-PR register · supplier packages
+        </div>
+      </div>
+
+      <SubBlock title="Test Environments — driven from generated artifacts">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          {envs.map((env) => <TestEnvTile key={env.title} env={env} />)}
+        </div>
+      </SubBlock>
+
+      <div className="bg-cyan-50 border-l-4 border-cyan-600 rounded-r-lg p-4">
+        <div className="flex items-start gap-2">
+          <CheckCircle size={18} className="text-cyan-700 mt-0.5 flex-shrink-0" />
+          <div>
+            <div className="text-sm font-semibold text-cyan-900 mb-1">Evidence Return Loop</div>
+            <p className="text-xs text-cyan-900/80 leading-relaxed">
+              Test results, defect/PR records, structural & requirements coverage, MoC compliance data, review records,
+              and supplier evidence flow back into Traceability, CM (new baseline), PRs, and the Certification dossier.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const TONE = {
+  blue:   'bg-blue-50 border-blue-300 text-blue-900',
+  green:  'bg-green-50 border-green-300 text-green-900',
+  indigo: 'bg-indigo-50 border-indigo-300 text-indigo-900',
+  amber:  'bg-amber-50 border-amber-300 text-amber-900',
+  red:    'bg-red-50 border-red-400 text-red-900',
+  orange: 'bg-orange-50 border-orange-400 text-orange-900',
+  violet: 'bg-violet-50 border-violet-400 text-violet-900',
+  purple: 'bg-purple-50 border-purple-400 text-purple-900',
+};
+
+function ModuleTile({ m }) {
+  const tone = TONE[m.tone || 'blue'];
+  return (
+    <div className={`border rounded-md p-3 ${tone}`}>
+      <div className="text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-0.5">Step {m.n}</div>
+      <div className="text-sm font-semibold mb-1 leading-tight">{m.title}</div>
+      <div className="text-[11px] opacity-80 leading-snug">{m.body}</div>
+    </div>
+  );
+}
+
+function ControlTile({ m }) {
+  const Icon = m.icon;
+  const tone = TONE[m.tone];
+  return (
+    <div className={`border-2 rounded-lg p-4 ${tone}`}>
+      <div className="flex items-center gap-2 mb-1">
+        <Icon size={16} />
+        <span className="text-[10px] uppercase tracking-wider opacity-70 font-semibold">Module {m.n}</span>
+      </div>
+      <div className="text-sm font-semibold mb-1">{m.title}</div>
+      <div className="text-xs opacity-80 mb-2 leading-snug">{m.body}</div>
+      <div className="text-[11px] opacity-75 leading-relaxed border-t border-current/20 pt-2">{m.detail}</div>
+    </div>
+  );
+}
+
+function TestEnvTile({ env }) {
+  const headerColor = {
+    green:  'bg-green-600',
+    orange: 'bg-orange-500',
+    violet: 'bg-violet-600',
+  }[env.tone];
+  const footColor = {
+    green:  'text-green-700',
+    orange: 'text-orange-700',
+    violet: 'text-violet-700',
+  }[env.tone];
+  return (
+    <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div className={`${headerColor} text-white px-3 py-2 text-sm font-semibold`}>{env.title}</div>
+      <div className="p-4 space-y-2">
+        {env.items.map(([t, d]) => (
+          <div key={t}>
+            <div className="text-xs font-semibold text-slate-800 flex items-center gap-1">
+              <ChevronRight size={12} className="text-slate-400" />{t}
+            </div>
+            <div className="text-[11px] text-slate-500 ml-4">{d}</div>
+          </div>
+        ))}
+        <div className={`text-[11px] italic mt-2 pt-2 border-t border-slate-100 ${footColor}`}>{env.foot}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ----------- Architecture tab ----------- */
+function OverviewArchitecture() {
+  const groups = [
+    { title: 'Engineering Artifacts', icon: Network, tone: 'blue', relation: 'all are CIs',
+      items: ['Stakeholder Need · need_id, source, statement', 'Requirement · req_id, level, text, DAL', 'Trace Link · source, target, type', 'ICD · parties, signals, joint-owned'] },
+    { title: 'Validation Artifacts', icon: CheckCircle, tone: 'green', relation: 'references CIs',
+      items: ['Validation Activity · method, need_id, evidence', 'Methods: review, scenario, FHA, simulation', '"Are we building the right requirements?"'] },
+    { title: 'Verification Artifacts', icon: TestTube2, tone: 'indigo', relation: 'binds to CI Versions',
+      items: ['Test Case · req_ids, method, MoC, criteria', 'Test Procedure · steps, setup, env_id', 'Test Run · ci_versions, env, status', 'Coverage Record · req / stmt / dec / MC-DC', 'Evidence Item · type, source, hash'] },
+    { title: 'Certification Artifacts', icon: Award, tone: 'amber', relation: 'bound to a Baseline',
+      items: ['MoC Item · kind (1–8), reqs, evidence', 'Cert Document · type (PHAC/PSAC/SDP)', 'Cert package = baseline + dossier'] },
+    { title: 'Process Assurance', icon: ClipboardCheck, tone: 'violet', relation: 'audits all groups',
+      items: ['PA Record · objective_id (ARP4754A)', 'Reviewer, date, finding, evidence', 'Output for SOI & FCA / PCA audits'] },
+    { title: 'Problem Reports', icon: Bug, tone: 'orange', relation: 'links versions & baselines',
+      items: ['Problem Report · severity, DAL impact', 'introduced_baseline / fixed_baseline', 'PR Linkage · target (req/TC/Run/CI)'] },
+    { title: 'Supplier Integration', icon: Building2, tone: 'purple', relation: 'owns scoped CIs',
+      items: ['Supplier · scope, DAL, MoA, oversight', 'Supplier Deliverable · type, baseline', 'SOI / Audit Review · kind, findings'] },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-slate-600 leading-relaxed">
+        Every artifact is a Configuration Item. Every change is a Change Request producing a new CI Version.
+        Every milestone is a Baseline. Seven functional groups all reference the spine — that is what makes the
+        system audit-ready by construction.
+      </p>
+
+      <SubBlock title="The Configuration Management Spine">
+        <div className="bg-red-50 border-2 border-red-500 rounded-lg overflow-hidden">
+          <div className="bg-red-600 text-white px-4 py-2 text-sm font-semibold">CM — universal anchor</div>
+          <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+            <SpineNode title="Configuration Item" body="universal wrapper · type · classification" />
+            <SpineNode title="CI Version" body="immutable snapshot · auto-incremented" />
+            <SpineNode title="Change Request" body="CCB-controlled · impact analysis" />
+            <SpineNode title="Baseline" body="frozen set · tied to milestone" />
+          </div>
+        </div>
+      </SubBlock>
+
+      <SubBlock title="Seven Functional Groups">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {groups.map((g) => <DataGroupTile key={g.title} g={g} />)}
+        </div>
+      </SubBlock>
+
+      <div className="bg-slate-900 text-white rounded-lg p-4">
+        <div className="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Design Principle</div>
+        <p className="text-sm text-slate-200 leading-relaxed">
+          PRs, Suppliers, and Cert documents never reference raw artifacts — they reference CI Versions and Baselines.
+          This indirection turns a requirements editor into a development assurance system of record.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SpineNode({ title, body }) {
+  return (
+    <div className="bg-white border border-red-300 rounded p-3">
+      <div className="text-sm font-semibold text-red-900 mb-1">{title}</div>
+      <div className="text-xs text-slate-600 leading-snug">{body}</div>
+    </div>
+  );
+}
+
+function DataGroupTile({ g }) {
+  const Icon = g.icon;
+  const tone = TONE[g.tone];
+  return (
+    <div className="border-2 rounded-lg overflow-hidden bg-white">
+      <div className={`${tone} px-3 py-2 flex items-center gap-2 border-b`}>
+        <Icon size={14} />
+        <span className="text-sm font-semibold">{g.title}</span>
+      </div>
+      <div className="p-3">
+        <div className="flex items-center gap-1 mb-2 text-[11px]">
+          <ArrowRight size={10} className="text-slate-400" />
+          <span className="italic text-slate-500">to spine: {g.relation}</span>
+        </div>
+        <ul className="space-y-1">
+          {g.items.map((it, i) => (
+            <li key={i} className="text-[11px] text-slate-600 leading-snug">
+              <span className="text-slate-400 mr-1">▸</span>{it}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/* ----------- Lifecycle tab ----------- */
+function OverviewLifecycle() {
+  const milestones = [
+    { label: 'SRR', sub: 'Sys Reqs', tone: 'blue' },
+    { label: 'PDR', sub: 'Prelim Design', tone: 'blue' },
+    { label: 'CDR', sub: 'Critical Design', tone: 'blue' },
+    { label: 'TRR', sub: 'Test Readiness', tone: 'blue' },
+    { label: 'SOI #2/3', sub: 'Cert Authority', tone: 'purple' },
+    { label: 'SOI #4 / FCA', sub: 'Final Audit', tone: 'purple' },
+    { label: 'TC / STC', sub: 'Type Cert', tone: 'green' },
+  ];
+  const baselines = ['RB-01', 'DB-01', 'CB-01', 'TB-01', 'FB-01', 'FB-02', 'R-01'];
+  const lanes = [
+    { name: 'Requirements', states: ['Draft','In Review','Approved','Baselined v1',{label:'CR-12 change',flag:true},'Baselined v2','Verified','Validated','Cert Submitted','Released'] },
+    { name: 'Design / CIs', states: [null,'Concept','Detailed','CI v1 Frozen',{label:'CR-12 Impact',flag:true},'CI v2 Frozen','CI v2 (PR fix)','CI v3 Frozen','Cert Approved','Released'] },
+    { name: 'Test & Evidence', states: [null,null,null,'TC Drafted','TC Reviewed','Run #1 PASS',{label:'Run #2 FAIL',flag:true},'Run #3 PASS','Coverage Met','Sealed'] },
+    { name: 'Problem Reports', states: [null,null,null,null,null,null,{label:'Open',flag:true},'Triaged','Disposition','Fixed','Closed'] },
+    { name: 'Supplier', states: ['Onboarded','Reqs Flowed','ICD Agreed','Item v1','SOI #2','Item v2','SOI #3','Item v3','SOI #4','Accepted'] },
+    { name: 'Cert Artifacts', states: ['CertBasis','PHAC/PSAC','SDP','MoC Plan','Compliance','Findings','SOI #2/3','Submission','SOI #4 / FCA','TC / STC'] },
+  ];
+
+  const dot = (t) => ({ blue: 'bg-blue-700', purple: 'bg-purple-600', green: 'bg-green-600' }[t]);
+  const txt = (t) => ({ blue: 'text-blue-800', purple: 'text-purple-800', green: 'text-green-700' }[t]);
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-slate-600 leading-relaxed">
+        Six swimlanes show how each artifact class moves over time. Highlighted transitions are CR or PR-driven events
+        that re-baseline downstream items.
+      </p>
+
+      <SubBlock title="Program Timeline & Baselines">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-x-auto">
+          <div className="min-w-[860px]">
+            <div className="grid grid-cols-7 gap-2 mb-3">
+              {milestones.map((m) => (
+                <div key={m.label} className="text-center">
+                  <div className={`w-3 h-3 rounded-full ${dot(m.tone)} mx-auto mb-1.5`} />
+                  <div className={`text-xs font-semibold ${txt(m.tone)}`}>{m.label}</div>
+                  <div className="text-[10px] text-slate-500">{m.sub}</div>
+                </div>
+              ))}
+            </div>
+            <div className="h-1 bg-gradient-to-r from-blue-200 via-purple-200 to-green-200 rounded-full" />
+            <div className="grid grid-cols-7 gap-2 mt-3">
+              {baselines.map((b, i) => (
+                <div key={b} className="text-center">
+                  <div className={`text-[10px] font-semibold px-2 py-1 rounded border ${
+                    i === 6 ? 'bg-green-50 border-green-400 text-green-800'
+                            : 'bg-red-50 border-red-300 text-red-800'
+                  }`}>{b}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </SubBlock>
+
+      <SubBlock title="Artifact Swimlanes">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 overflow-x-auto">
+          <div className="min-w-[1000px] space-y-3">
+            {lanes.map((lane) => (
+              <div key={lane.name} className="grid grid-cols-[140px_1fr] gap-3 items-center">
+                <div className="text-xs font-semibold text-slate-700 pr-2 border-r border-slate-200">{lane.name}</div>
+                <div className="grid grid-cols-10 gap-1">
+                  {lane.states.map((s, i) => {
+                    if (!s) return <div key={i} />;
+                    const flag = typeof s === 'object' && s.flag;
+                    const label = typeof s === 'string' ? s : s.label;
+                    return (
+                      <div key={i} className={`text-[10px] text-center px-1 py-1 rounded border leading-tight ${
+                        flag ? 'bg-red-100 border-red-400 text-red-900 font-semibold'
+                             : 'bg-slate-100 border-slate-300 text-slate-700'
+                      }`}>{label}</div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SubBlock>
+
+      <div className="bg-amber-50 border-l-4 border-amber-500 rounded-r p-3 flex items-start gap-2">
+        <AlertCircle size={16} className="text-amber-700 mt-0.5 flex-shrink-0" />
+        <p className="text-xs text-amber-900 leading-relaxed">
+          <span className="font-semibold">Reading note:</span> highlighted pills mark CR or PR triggered events.
+          Each one cascades through the lanes beneath it, re-baselining what's affected.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ----------- Scenario tab ----------- */
+function OverviewScenario() {
+  const steps = [
+    { n: 1, module: 'Supplier', tone: 'violet', title: 'Delivery received',
+      body: 'Acme uploads v2.3 firmware: binary, SAS update, test report, coverage data, compliance matrix delta. Tool ingests against Supplier Deliverable record, references existing ICD-DU-001.',
+      outputs: 'Deliverable record · evidence linked · scoped view updated · SOI #3 prep flagged' },
+    { n: 2, module: 'Configuration Mgmt', tone: 'red', title: 'Change Request raised',
+      body: 'Tool detects ICD parameter change (60 Hz → 75 Hz), auto-drafts CR-2026-014. Impact analysis: 3 reqs affected, 7 test cases, 2 dependent CIs flagged, DAL-B exposure.',
+      outputs: 'CR record · impact report · routed to CCB · freeze on TB-01' },
+    { n: 3, module: 'Requirements & Trace', tone: 'blue', title: 'Affected items updated',
+      body: 'SYS-DU-042 updated for new timing budget. Trace matrix recomputes — 7 verification gaps now red. CR-014 ties new req versions to CI v2.3.',
+      outputs: 'req v2 published · 7 test cases stale · coverage drops 6%' },
+    { n: 4, module: 'Validation', tone: 'green', title: 'Stakeholder review',
+      body: 'Updated reqs sent to flight-deck human-factors stakeholder for re-validation. Scenario walkthrough re-run on updated ConOps. FHA reviewed — no change in failure-condition severity.',
+      outputs: 'Validation Activity records · stakeholder sign-off · FHA delta-review' },
+    { n: 5, module: 'Verification', tone: 'indigo', title: 'Tests re-run on real hardware',
+      body: '7 stale test cases re-executed on HIL bench: 6 PASS, 1 FAIL on TC-DU-118 (frame-tear edge case). MC/DC re-sampled on changed code paths.',
+      outputs: '7 Test Run records · 1 failure · coverage at 94% (target 100%)',
+      flag: 'Auto-trigger: failed test pre-populates new Problem Report' },
+    { n: 6, module: 'Problem Reports', tone: 'orange', title: 'Defect lifecycle',
+      body: 'PR-2026-008 raised, severity 3, DAL-B impact, linked to TC-DU-118, SYS-DU-042 v2, CI-DU-FW v2.3, Acme. Triage → root cause → fix in firmware v2.3.1 → CR-2026-018 → re-test → PR closed.',
+      outputs: 'PR record (introduced TB-01, fixed FB-01) · supplier action · retest evidence' },
+    { n: 7, module: 'Certification', tone: 'amber', title: 'Dossier updated',
+      body: 'New baseline FB-01 frozen. CSA report shows all CI versions, CRs, PRs since prior baseline. Compliance matrix updated, MoC mappings re-verified, SOI #3 package auto-assembled.',
+      outputs: 'updated PHAC/PSAC sections · MoC dashboard green · cert package ready',
+      success: 'Same artifact set serves PA audit: every objective has a record, every record has an owner.' },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-slate-600 leading-relaxed">
+        <span className="font-semibold text-slate-800">Scenario:</span> "Acme Avionics" delivers v2.3 of a Display
+        Unit LRU. The new firmware changes a refresh-rate timing parameter, which propagates through requirements,
+        tests, and ultimately the certification dossier. Watch how each module participates.
+      </p>
+
+      <div className="space-y-3">
+        {steps.map((s, i) => <ScenarioStep key={s.n} s={s} isLast={i === steps.length - 1} />)}
+      </div>
+
+      <div className="bg-slate-900 text-white rounded-lg p-4">
+        <div className="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Why this matters</div>
+        <p className="text-sm text-slate-200 leading-relaxed">
+          A single supplier delivery touched 7 modules, generated 4 CR/PR records, updated 3 reqs, retired and re-ran
+          7 tests, and produced a signed-off cert package — all from one ingestion event.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ScenarioStep({ s, isLast }) {
+  const tone = TONE[s.tone];
+  const dotColor = {
+    violet: 'bg-violet-600', red: 'bg-red-600', blue: 'bg-blue-600',
+    green: 'bg-green-600', indigo: 'bg-indigo-600', orange: 'bg-orange-500', amber: 'bg-amber-500',
+  }[s.tone];
+  return (
+    <div className="flex items-stretch gap-3">
+      <div className="flex flex-col items-center">
+        <div className={`w-9 h-9 rounded-full ${dotColor} text-white flex items-center justify-center font-semibold text-sm flex-shrink-0`}>
+          {s.n}
+        </div>
+        {!isLast && <div className="w-px flex-1 bg-slate-200 mt-2" />}
+      </div>
+      <div className={`flex-1 border-l-4 rounded-r-lg p-4 mb-1 ${tone}`}>
+        <div className="text-[10px] uppercase tracking-wider opacity-70 font-semibold mb-0.5">{s.module}</div>
+        <h4 className="text-base font-semibold mb-1">{s.title}</h4>
+        <p className="text-xs leading-relaxed mb-2 opacity-90">{s.body}</p>
+        <div className="text-[11px] italic opacity-75 pt-2 border-t border-current/20">
+          <span className="font-semibold not-italic">Outputs:</span> {s.outputs}
+        </div>
+        {s.flag && (
+          <div className="text-[11px] font-semibold mt-1.5 text-red-700 flex items-center gap-1">
+            <ArrowRight size={10} />{s.flag}
+          </div>
+        )}
+        {s.success && (
+          <div className="text-[11px] font-semibold mt-1.5 text-green-700 flex items-center gap-1">
+            <CheckCircle size={10} />{s.success}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ----------- shared sub-block heading ----------- */
+function SubBlock({ title, children }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-slate-800 mb-2 uppercase tracking-wide">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+// ==========================================
 // 5. MAIN APP COMPONENT
 // ==========================================
 
@@ -1352,6 +1923,15 @@ function App() {
                 {menuOpen && (
                   <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-slate-200 py-2 z-50">
                     <button
+                      onClick={() => { setActiveView('overview'); setMenuOpen(false); }}
+                      className={`w-full text-left px-4 py-2 text-sm flex items-center gap-3 hover:bg-slate-50 transition-colors ${activeView === 'overview' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-700'}`}
+                    >
+                      <Compass size={16} className="text-blue-500" />
+                      <span>Overview</span>
+                    </button>
+                    <div className="border-t border-slate-200 my-1"></div>
+
+                    <button
                       onClick={() => { setActiveView('compliance'); setMenuOpen(false); }}
                       className={`w-full text-left px-4 py-2 text-sm flex items-center gap-3 hover:bg-slate-50 transition-colors ${activeView === 'compliance' ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-700'}`}
                     >
@@ -1419,6 +1999,7 @@ function App() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
+        {activeView === 'overview' && <OverviewView />}
         {activeView === 'dashboard' && <DashboardView stats={stats} requirements={requirements} needs={needs} conops={conops} goals={goals} />}
         {activeView === 'compliance' && <ComplianceView library={REGULATORY_LIBRARY} needs={needs} onAddNeed={(n) => setNeeds(prev => [...prev, n])} />}
         {activeView === 'needs' && <NeedsView needs={needs} goals={goals} onAdd={(n) => setNeeds(prev => [...prev, n])} onEdit={(n) => setNeeds(prev => prev.map(item => item.id === n.id ? n : item))} onDelete={(id) => setNeeds(prev => prev.filter(n => n.id !== id))} />}
